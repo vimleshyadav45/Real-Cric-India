@@ -3,713 +3,614 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D IPL Auction & Coach Manager</title>
+  <title>IPL 2027 3D Auction & Squad Manager</title>
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {
-      --bg: #070a0f;
-      --panel: #101622;
-      --panel-2: #161f30;
-      --gold: #f5b700;
-      --gold-soft: rgba(245, 183, 0, 0.14);
-      --text: #f5f7fb;
-      --muted: #98a4b8;
-      --green: #22c55e;
-      --red: #ef4444;
-      --cyan: #38bdf8;
-      --line: rgba(255, 255, 255, 0.08);
+      --bg: #f3f4f6;
+      --white: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --orange: #f97316;
+      --gold: #fbbf24;
+      --green: #16a34a;
+      --border: #e5e7eb;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; }
-    .app { max-width: 1060px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--ink); padding-bottom: 78px; }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 12px; }
 
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; background: var(--panel); border: 1px solid var(--line);
-      padding: 12px 16px; border-radius: 14px; margin-bottom: 14px;
+    .top-header {
+      background: var(--white); border-bottom: 1px solid var(--border);
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 20;
     }
-    .logo { font-weight: 900; font-size: 1.05rem; color: var(--gold); }
-    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    button {
-      border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700;
-      font-size: 0.86rem; cursor: pointer; transition: 0.14s;
+    .brand-box { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1rem; }
+    .sc-badge { background: #111827; color: #fff; padding: 4px 7px; border-radius: 6px; font-size: 0.82rem; }
+    .hdr-btn {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; color: var(--ink);
     }
-    button:active { transform: scale(0.98); }
-    .btn-gold { background: var(--gold); color: #0b0e14; }
-    .btn-dark { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
-    .btn-green { background: var(--green); color: #051209; }
-    .btn-red { background: var(--red); color: #fff; }
-    .active-tab { outline: 2px solid var(--gold); }
 
     .card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
-      padding: 16px; margin-bottom: 14px;
+      background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-    .muted { color: var(--muted); font-size: 0.84rem; }
-    .gold { color: var(--gold); }
-    .green { color: var(--green); }
+    .lot-strip {
+      background: #fff7ed; border-left: 4px solid var(--orange);
+      padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; margin-bottom: 10px;
+    }
+
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+    .mode-box {
+      border: 2px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; background: #fff;
+    }
+    .mode-box.active { border-color: var(--orange); background: #fff7ed; }
+
+    .friends-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 10px 0; }
+    .friend-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f9fafb; }
+
+    #stage3d { width: 100%; height: 210px; border-radius: 12px; overflow: hidden; background: #0b1324; margin-bottom: 10px; }
+
+    .hero-first { font-size: 1.5rem; font-weight: 900; line-height: 1.1; }
+    .hero-last { font-size: 1.9rem; font-weight: 900; margin-bottom: 8px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tag-dark { background: #111827; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; }
+    .tag-light { background: #f3f4f6; color: #111827; border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; }
+    .base-pill { display: inline-block; background: #fef3c7; border: 1px solid #f59e0b; padding: 5px 12px; border-radius: 8px; font-weight: 800; font-size: 0.86rem; margin-bottom: 8px; }
+
+    .bid-banner {
+      background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 12px;
+      padding: 12px; display: flex; justify-content: space-between; align-items: center; margin: 8px 0;
+    }
+    .bid-amt { font-size: 1.5rem; font-weight: 900; color: #0c4a6e; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 8px; }
+    button { border: none; border-radius: 10px; padding: 11px; font-weight: 800; cursor: pointer; font-size: 0.88rem; }
+    .btn-pass { background: #fff; border: 1px solid #d1d5db; color: var(--ink); }
+    .btn-bid { background: #dcfce7; border: 2px solid #16a34a; color: #14532d; }
+    .btn-gold { background: var(--gold); color: #111827; }
+    .btn-dark { background: #111827; color: #fff; }
+
+    .squad-banner { background: #0284c7; color: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .metrics-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; text-align: center;
+    }
+    .m-lbl { font-size: 0.68rem; font-weight: 800; color: var(--muted); }
+    .m-val { font-size: 1.1rem; font-weight: 900; margin-top: 2px; }
+
+    .role-hdr {
+      background: #0284c7; color: #fff; padding: 8px 12px; border-radius: 8px;
+      font-weight: 900; font-size: 0.84rem; margin: 10px 0 6px; display: flex; justify-content: space-between;
+    }
+    .player-row {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .price-tag { background: #f3f4f6; padding: 5px 10px; border-radius: 7px; font-weight: 800; font-size: 0.82rem; }
+    .bought-tag { background: #fde047; padding: 5px 10px; border-radius: 7px; font-weight: 800; font-size: 0.8rem; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px; z-index: 30;
+    }
+    .nav-item {
+      background: transparent; padding: 6px 2px; border-radius: 8px; font-size: 0.7rem;
+      font-weight: 800; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-item.active { color: var(--orange); background: #fff7ed; }
     .hidden { display: none; }
-
-    input, select {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 9px 12px; font-size: 0.9rem;
-    }
-
-    .teams-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap: 10px; margin-top: 12px;
-    }
-    .team-box {
-      background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
-      padding: 12px; cursor: pointer;
-    }
-    .team-box.picked { border-color: var(--gold); background: var(--gold-soft); }
-    .team-tag { font-weight: 900; font-size: 1rem; color: var(--gold); }
-
-    #stage3dWrap {
-      position: relative; width: 100%; height: 280px; border-radius: 14px;
-      overflow: hidden; border: 1px solid rgba(245, 183, 0, 0.35); margin-bottom: 12px;
-      background: #05080d;
-    }
-    .stage-overlay {
-      position: absolute; top: 10px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
-    }
-    .stage-tag {
-      background: rgba(10, 14, 22, 0.82); border: 1px solid rgba(255,255,255,0.12);
-      padding: 6px 10px; border-radius: 10px; font-size: 0.78rem;
-    }
-    .lot-name { font-size: 1.65rem; font-weight: 900; margin: 4px 0; }
-
-    .stats-3 {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0;
-    }
-    .stat-cell { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-    .stat-num { font-size: 1.2rem; font-weight: 800; color: var(--gold); margin-top: 4px; }
-
-    .feed {
-      background: #090d14; border: 1px solid var(--line); border-radius: 12px;
-      padding: 10px 12px; max-height: 165px; overflow-y: auto; font-size: 0.85rem;
-    }
-    .feed-line { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-
-    .squad-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .squad-item {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--panel-2); padding: 10px 12px; border-radius: 10px; font-size: 0.88rem;
-    }
-    .pill {
-      padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
-      background: var(--gold-soft); color: var(--gold);
-    }
-    .score-display { font-size: 1.75rem; font-weight: 900; color: var(--gold); }
+    input, select { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.85rem; width: 100%; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="logo">🏏 3D IPL AUCTION & COACH MANAGER</div>
-      <div class="nav">
-        <button id="navSetup" class="btn-gold active-tab" onclick="goScreen('setup')">1. Coach & Team</button>
-        <button id="navAuction" class="btn-dark" onclick="goScreen('auction')">2. 3D Auction</button>
-        <button id="navSquad" class="btn-dark" onclick="goScreen('squad')">3. Captain & Squad</button>
-        <button id="navMatch" class="btn-dark" onclick="goScreen('match')">4. Coach Match</button>
-        <button id="voiceBtn" class="btn-dark" onclick="toggleVoice()">🔊 Voice: ON</button>
-      </div>
+  <div class="top-header">
+    <div class="brand-box">
+      <span class="sc-badge">SC</span>
+      <span>IPL 2027 3D Auction</span>
     </div>
+    <div style="display:flex; gap:8px;">
+      <button class="hdr-btn" onclick="alert('IPL 2027 Pool: 282 players, 66 slots. Mini Auction mein retained/traded players pool mein nahi aate; Mega Auction mein sirf 3 players retain hote hain.')">ⓘ INFO</button>
+      <button class="hdr-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+    </div>
+  </div>
 
-    <!-- SCREEN 1: COACH PROFILE, MULTIPLAYER & TEAM SELECTION -->
-    <section id="screenSetup" class="card">
-      <h2 style="margin-bottom:10px;">Coach Profile & Franchise Selection</h2>
-      <div class="row" style="margin-bottom:12px;">
-        <div>
-          <label class="muted">Aapka Coach / Manager Naam</label><br/>
-          <input id="coachNameInput" type="text" value="Coach Rahul" />
+  <div class="wrap">
+    <!-- HOME TAB -->
+    <section id="tabHome" class="card">
+      <div class="tag-light" style="display:inline-block; color:#ea580c; margin-bottom:6px;">■ IPL 2027 • 282 PLAYERS • 66 SLOTS</div>
+      <h1 style="font-size:1.85rem; font-weight:900;">PICK YOUR <span style="color:var(--orange)">AUCTION</span></h1>
+
+      <div class="mode-grid">
+        <div class="mode-box active" id="boxMini" onclick="selectMode('mini')">
+          <div style="font-weight:900;">MINI AUCTION</div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">Retained & traded players excluded; auction pool players bid-ready.</div>
         </div>
-        <div>
-          <label class="muted">Mode</label><br/>
-          <select id="playModeSelect" onchange="toggleMultiplayerBox()">
-            <option value="solo">Solo Coach vs AI Teams</option>
-            <option value="multi">Multiplayer (2 Coaches)</option>
-          </select>
-        </div>
-        <div id="p2NameBox" class="hidden">
-          <label class="muted">Player 2 Coach Naam</label><br/>
-          <input id="coach2NameInput" type="text" value="Coach Vikram" />
-        </div>
-        <div>
-          <label class="muted">Auction Format</label><br/>
-          <select id="auctionTypeSelect" onchange="resetPurses()">
-            <option value="mini">Mini Auction</option>
-            <option value="mega">Mega Auction (₹120 Cr)</option>
-          </select>
+        <div class="mode-box" id="boxMega" onclick="selectMode('mega')">
+          <div style="font-weight:900;">MEGA AUCTION (3 RETAINED)</div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">Har team sirf 3 players retain karegi (₹120 Cr purse), baaki auction mein.</div>
         </div>
       </div>
 
-      <div class="muted">Apni IPL Franchise chuno (10 Teams):</div>
-      <div id="teamsGrid" class="teams-grid"></div>
-
-      <div id="p2TeamBox" class="hidden" style="margin-top:14px;">
-        <div class="muted">Player 2 Team chuno:</div>
-        <div id="teamsGrid2" class="teams-grid"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <div>
+          <label style="font-size:0.75rem; font-weight:800;">Doston ke saath kitne players?</label>
+          <select id="numFriends" onchange="renderFriendSlots()">
+            <option value="1" selected>1 Player (Solo vs AI)</option>
+            <option value="2">2 Friends (e.g. RCB vs MI)</option>
+            <option value="3">3 Friends (e.g. RCB vs MI vs LSG)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.75rem; font-weight:800;">Squad View Team</label>
+          <select id="viewTeamSelect" onchange="syncViewTeam(this.value)"></select>
+        </div>
       </div>
 
-      <div style="margin-top:16px;" class="row">
-        <div class="muted">Coach: <strong id="summaryCoach" class="gold">Coach Rahul</strong> | Team: <strong id="summaryTeam" class="green">MI</strong></div>
-        <button class="btn-gold" onclick="startAuctionRoom()">Start 3D Auction →</button>
+      <div id="friendSlotsContainer" class="friends-grid"></div>
+
+      <button class="btn-gold" style="width:100%; margin-top:8px;" onclick="start3DAuction()">START 3D AUCTION →</button>
+    </section>
+
+    <!-- AUCTION TAB -->
+    <section id="tabAuction" class="card hidden">
+      <div class="lot-strip" id="lotStrip">Lot 1 of 16 • IPL 2027 Auction Pool</div>
+      <div id="stage3d"></div>
+
+      <div class="hero-first" id="lotFirst">Bevon</div>
+      <div class="hero-last" id="lotLast">JACOBS</div>
+
+      <div class="tags">
+        <span class="tag-dark" id="lotRole">Batter</span>
+        <span class="tag-light" id="lotCountry">New Zealand</span>
+        <span class="tag-light" id="lotBase">Base ₹2 crore</span>
+      </div>
+
+      <div class="bid-banner">
+        <div>
+          <div style="font-size:0.7rem; font-weight:800; color:#0369a1;">CURRENT BID</div>
+          <div class="bid-amt" id="lotBidText">₹2 crore</div>
+          <div style="font-size:0.84rem; font-weight:700;" id="lotBidderText">No bid yet</div>
+        </div>
+        <span class="tag-dark" id="lotActiveTag">POOL</span>
+      </div>
+
+      <div id="friendBidButtons" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;"></div>
+
+      <div class="btn-row">
+        <button class="btn-pass" onclick="passLot()">PASS / SELL NOW</button>
+        <button class="btn-bid" id="primaryBidBtn" onclick="bidAsSlot(0)">BID PADDLE UP</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:0.82rem; color:var(--muted);">
+        <span id="auctionFeedMsg">Ready...</span>
+        <button class="hdr-btn" onclick="nextLot()">Next Player →</button>
       </div>
     </section>
 
-    <!-- SCREEN 2: 3D LIVE AUCTION -->
-    <section id="screenAuction" class="card hidden">
-      <div class="row" style="margin-bottom:10px;">
-        <div>
-          <span class="pill" id="lotCounter">LOT 1 / 12</span>
-          <span class="pill" id="timerPill" style="margin-left:6px;">Timer: 6s</span>
-        </div>
-        <div class="muted">
-          <span id="p1Hud">MI Purse: ₹30.25 Cr</span>
-          <span id="p2Hud" class="hidden" style="margin-left:10px; color:var(--cyan);"></span>
-        </div>
+    <!-- MY SQUAD TAB -->
+    <section id="tabSquad" class="hidden">
+      <div style="margin-bottom:8px;">
+        <select id="squadTeamPicker" onchange="syncViewTeam(this.value); renderSquadTab();"></select>
+      </div>
+      <div class="squad-banner">
+        <div style="font-size:0.72rem; font-weight:800;">SQUAD ROSTER</div>
+        <div style="font-size:1.45rem; font-weight:900;" id="sqTitle">RCB</div>
+        <div style="font-size:0.84rem; margin-top:3px;" id="sqSub">Retained / Traded / Bought</div>
       </div>
 
-      <div id="stage3dWrap">
-        <div class="stage-overlay">
-          <div class="stage-tag" id="stageCallout">🎙️ Auctioneer ready...</div>
-          <div class="stage-tag" id="paddleActiveTag">3D Paddle: —</div>
-        </div>
+      <div class="metrics-4">
+        <div><div class="m-lbl">PURSE LEFT</div><div class="m-val" style="color:var(--green)" id="sqPurseVal">₹14.15</div><div class="m-lbl">CRORE</div></div>
+        <div><div class="m-lbl">PLAYERS</div><div class="m-val" id="sqPlayersVal">0</div><div class="m-lbl">IN SQUAD</div></div>
+        <div><div class="m-lbl">MODE</div><div class="m-val" id="sqModeVal">MINI</div><div class="m-lbl">FORMAT</div></div>
+        <div><div class="m-lbl">FRIENDS</div><div class="m-val" id="sqFriendsVal">1</div><div class="m-lbl">OWNERS</div></div>
       </div>
 
-      <div class="muted" id="lotRoleCountry">ALL-ROUNDER • AUS • BASE ₹2.00 CR</div>
-      <div class="lot-name" id="lotPlayerName">Cameron Green</div>
-
-      <div class="stats-3">
-        <div class="stat-cell">
-          <div class="muted">CURRENT BID</div>
-          <div class="stat-num" id="currentBidVal">₹2.00 Cr</div>
-        </div>
-        <div class="stat-cell">
-          <div class="muted">HIGHEST BIDDER</div>
-          <div class="stat-num" id="highestBidderVal">—</div>
-        </div>
-        <div class="stat-cell">
-          <div class="muted">NEXT INCREMENT</div>
-          <div class="stat-num">+₹0.50 Cr</div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button class="btn-green" onclick="placeBid('P1')">BID (P1) — Paddle Up</button>
-          <button id="p2BidBtn" class="btn-gold hidden" onclick="placeBid('P2')">BID (P2) — Paddle Up</button>
-          <button class="btn-red" onclick="passLot()">PASS</button>
-          <button class="btn-dark" onclick="skipLot()">Skip Player →</button>
-        </div>
-        <button class="btn-dark" onclick="goScreen('squad')">Squad & Captain →</button>
-      </div>
-
-      <div style="margin-top:14px;">
-        <div class="muted" style="margin-bottom:6px;">Auction Room Log:</div>
-        <div id="auctionFeed" class="feed"></div>
-      </div>
+      <div id="sqGroupedList"></div>
     </section>
 
-    <!-- SCREEN 3: CAPTAIN & SQUAD -->
-    <section id="screenSquad" class="card hidden">
-      <div class="row" style="margin-bottom:10px;">
-        <h2>Squad & Captain Selection</h2>
-        <div>
-          <label class="muted">Captain Chuno: </label>
-          <select id="captainSelect" onchange="setCaptain(this.value)">
-            <option value="">-- Select Captain --</option>
-          </select>
-        </div>
-      </div>
-      <div class="muted">Current Captain: <strong id="captainLabel" class="gold">Not Assigned</strong></div>
-      <div id="squadContainer" class="squad-list"></div>
-      <div style="margin-top:14px;">
-        <button class="btn-gold" onclick="goScreen('match')">Enter Match as Coach →</button>
-      </div>
+    <!-- PLAYERS TAB -->
+    <section id="tabPlayers" class="card hidden">
+      <h3 style="margin-bottom:8px;">IPL 2027 Auction Pool Players (Retained & Traded Excluded in Mini)</h3>
+      <div id="poolListBox"></div>
     </section>
 
-    <!-- SCREEN 4: COACH MATCH SIMULATOR -->
-    <section id="screenMatch" class="card hidden">
-      <div class="row" style="margin-bottom:12px;">
-        <div>
-          <div class="muted">Coach: <span id="matchCoachName" class="gold">Coach Rahul</span> | Captain: <span id="matchCaptainName" class="green">None</span></div>
-          <div class="score-display" id="scoreLine">0/0 (0.0 Ov)</div>
-        </div>
-        <div class="muted">
-          Target: <strong id="targetRuns" class="gold">168</strong> | Result: <strong id="matchResult">In Progress</strong>
-        </div>
-      </div>
-
-      <div class="row" style="margin-bottom:12px;">
-        <div>
-          <label class="muted">Batting Plan</label><br/>
-          <select id="batPlan">
-            <option value="SAFE">Anchor & Rotate</option>
-            <option value="BALANCED" selected>Balanced Cricket</option>
-            <option value="AGGRESSIVE">Power Hitting (4s/6s)</option>
-          </select>
-        </div>
-        <div style="display:flex; gap:8px; align-items:flex-end;">
-          <button class="btn-gold" onclick="simBall()">Bowl Next Ball</button>
-          <button class="btn-dark" onclick="simOver()">Sim Over (6 Balls)</button>
-          <button class="btn-red" onclick="resetMatch()">Reset</button>
-        </div>
-      </div>
-
-      <div class="muted" style="margin-bottom:6px;">Match Commentary:</div>
-      <div id="matchFeed" class="feed"></div>
+    <!-- TEAMS TAB -->
+    <section id="tabTeams" class="card hidden">
+      <h3 style="margin-bottom:8px;">All 10 Franchises — Purse & Retained/Traded Status</h3>
+      <div id="teamsSummaryBox"></div>
     </section>
   </div>
 
+  <div class="bottom-nav">
+    <button class="nav-item active" id="nHome" onclick="switchTab('home')">🏠<span>HOME</span></button>
+    <button class="nav-item" id="nAuction" onclick="switchTab('auction')">🔨<span>AUCTION</span></button>
+    <button class="nav-item" id="nSquad" onclick="switchTab('squad')">👕<span>MY SQUAD</span></button>
+    <button class="nav-item" id="nPlayers" onclick="switchTab('players')">☰<span>PLAYERS</span></button>
+    <button class="nav-item" id="nTeams" onclick="switchTab('teams')">🛡️<span>TEAMS</span></button>
+  </div>
+
   <script>
-    const TEAMS = [
-      { code: "MI", name: "Mumbai Indians", miniPurse: 30.25, color: 0x005da0 },
-      { code: "CSK", name: "Chennai Super Kings", miniPurse: 28.05, color: 0xf9cd05 },
-      { code: "RCB", name: "Royal Challengers Bengaluru", miniPurse: 24.50, color: 0xd91b24 },
-      { code: "KKR", name: "Kolkata Knight Riders", miniPurse: 41.65, color: 0x3a225d },
-      { code: "SRH", name: "Sunrisers Hyderabad", miniPurse: 40.15, color: 0xff6b00 },
-      { code: "DC", name: "Delhi Capitals", miniPurse: 39.50, color: 0x17449b },
-      { code: "GT", name: "Gujarat Titans", miniPurse: 32.00, color: 0x1b2133 },
-      { code: "LSG", name: "Lucknow Super Giants", miniPurse: 50.85, color: 0x00a0e3 },
-      { code: "PBKS", name: "Punjab Kings", miniPurse: 24.60, color: 0xdd1f2d },
-      { code: "RR", name: "Rajasthan Royals", miniPurse: 27.05, color: 0xea1a85 }
+    let soundOn = true;
+    let auctionMode = "mini"; // "mini" or "mega"
+    let viewTeam = "RCB";
+
+    const TEAMS_DATA = {
+      RCB: { name: "Royal Challengers Bengaluru", purse: 14.15, retained: ["Virat Kohli", "Rajat Patidar", "Josh Hazlewood", "Phil Salt", "Bhuvneshwar Kumar"], traded: [] },
+      MI:  { name: "Mumbai Indians", purse: 30.25, retained: ["Rohit Sharma", "Jasprit Bumrah", "Suryakumar Yadav", "Tilak Varma"], traded: ["Arshdeep Singh (Traded from PBKS)"] },
+      CSK: { name: "Chennai Super Kings", purse: 28.05, retained: ["Ruturaj Gaikwad", "Ravindra Jadeja", "Shivam Dube", "Noor Ahmad"], traded: [] },
+      LSG: { name: "Lucknow Super Giants", purse: 47.45, retained: ["Nicholas Pooran", "Ayush Badoni", "Mayank Yadav"], traded: ["Sam Curran (Traded)", "Kuldeep Yadav (Traded)"] },
+      SRH: { name: "Sunrisers Hyderabad", purse: 40.15, retained: ["Pat Cummins", "Abhishek Sharma", "Heinrich Klaasen", "Travis Head"], traded: ["T. Natarajan (Returned)"] },
+      DC:  { name: "Delhi Capitals", purse: 39.50, retained: ["Axar Patel", "Tristan Stubbs", "KL Rahul"], traded: ["Rishabh Pant (Traded from LSG)"] },
+      KKR: { name: "Kolkata Knight Riders", purse: 41.65, retained: ["Sunil Narine", "Rinku Singh", "Varun Chakaravarthy"], traded: [] },
+      GT:  { name: "Gujarat Titans", purse: 8.75, retained: ["Shubman Gill", "Rashid Khan", "Sai Sudharsan"], traded: ["Harshal Patel (Traded from SRH)"] },
+      PBKS:{ name: "Punjab Kings", purse: 25.60, retained: ["Shreyas Iyer", "Yuzvendra Chahal", "Shashank Singh"], traded: ["Hardik Pandya (Traded from MI)"] },
+      RR:  { name: "Rajasthan Royals", purse: 27.05, retained: ["Sanju Samson", "Yashasvi Jaiswal", "Dhruv Jurel"], traded: ["Mohd Shami (Traded)"] }
+    };
+
+    // IPL 2027 Auction Pool players with base prices
+    const BASE_AUCTION_POOL = [
+      { first: "Bevon", last: "JACOBS", role: "BATTERS", roleLabel: "Batter", country: "New Zealand", baseCr: 2.0 },
+      { first: "Daryl", last: "MITCHELL", role: "BATTERS", roleLabel: "Batter", country: "New Zealand", baseCr: 2.0 },
+      { first: "Karun", last: "NAIR", role: "BATTERS", roleLabel: "Batter", country: "India", baseCr: 0.75 },
+      { first: "Pathum", last: "NISSANka", role: "BATTERS", roleLabel: "Batter", country: "Sri Lanka", baseCr: 0.75 },
+      { first: "Shimron", last: "HETMYER", role: "BATTERS", roleLabel: "Batter", country: "West Indies", baseCr: 2.0 },
+      { first: "Ben", last: "STOKES", role: "ALL-ROUNDERS", roleLabel: "All-rounder", country: "England", baseCr: 2.0 },
+      { first: "Deepak", last: "HOODA", role: "ALL-ROUNDERS", roleLabel: "All-rounder", country: "India", baseCr: 0.75 },
+      { first: "Wanindu", last: "HASARANGA", role: "ALL-ROUNDERS", roleLabel: "All-rounder", country: "Sri Lanka", baseCr: 2.0 },
+      { first: "Kusal", last: "MENDIS", role: "WICKETKEEPERS", roleLabel: "Wicketkeeper", country: "Sri Lanka", baseCr: 1.0 },
+      { first: "Rahul", last: "TRIPATHI", role: "WICKETKEEPERS", roleLabel: "Wicketkeeper", country: "India", baseCr: 0.75 },
+      { first: "Shai", last: "HOPE", role: "WICKETKEEPERS", roleLabel: "Wicketkeeper", country: "West Indies", baseCr: 2.0 },
+      { first: "Avesh", last: "KHAN", role: "BOWLERS", roleLabel: "Fast Bowler", country: "India", baseCr: 2.0 },
+      { first: "Deepak", last: "CHAHAR", role: "BOWLERS", roleLabel: "Fast Bowler", country: "India", baseCr: 2.0 },
+      { first: "Matheesha", last: "PATHIRANA", role: "BOWLERS", roleLabel: "Fast Bowler", country: "Sri Lanka", baseCr: 2.0 },
+      { first: "Trent", last: "BOULT", role: "BOWLERS", roleLabel: "Fast Bowler", country: "New Zealand", baseCr: 2.0 },
+      { first: "Anrich", last: "NORTJE", role: "BOWLERS", roleLabel: "Fast Bowler", country: "South Africa", baseCr: 2.0 }
     ];
 
-    const DEC_16_PLAYERS = [
-      { name: "Cameron Green", role: "All-Rounder", country: "AUS", base: 2.0 },
-      { name: "Glenn Maxwell", role: "All-Rounder", country: "AUS", base: 2.0 },
-      { name: "Ravichandran Ashwin", role: "Bowler", country: "IND", base: 1.5 },
-      { name: "Devon Conway", role: "WK-Batter", country: "NZ", base: 1.5 },
-      { name: "Shardul Thakur", role: "All-Rounder", country: "IND", base: 1.25 },
-      { name: "Umesh Yadav", role: "Bowler", country: "IND", base: 1.0 },
-      { name: "Sam Billings", role: "WK-Batter", country: "ENG", base: 1.0 },
-      { name: "Jason Holder", role: "All-Rounder", country: "WI", base: 1.5 },
-      { name: "Keshav Maharaj", role: "Bowler", country: "SA", base: 1.0 },
-      { name: "Ajinkya Rahane", role: "Batter", country: "IND", base: 1.0 },
-      { name: "Mustafizur Rahman", role: "Bowler", country: "BAN", base: 1.5 },
-      { name: "Daryl Mitchell", role: "All-Rounder", country: "NZ", base: 2.0 }
-    ];
+    let purses = {};
+    let teamSquads = {}; // { teamCode: [{ name, role, priceCr, source }] }
+    let friendSlots = []; // [{ name, team }]
+    let activePool = [];
+    let lotIdx = 0;
+    let curBidCr = 0;
+    let curBidderTeam = null;
 
-    let voiceEnabled = true;
-    let p1Team = "MI", p2Team = "CSK";
-    let purses = {}, squadP1 = [], captainName = "";
-    let pool = [], lotIdx = 0, curBid = 0, highBidder = null, timerSec = 6, timerRef = null;
-    let runs = 0, wkts = 0, balls = 0, target = 168;
+    let scene, camera, renderer, paddleGroup;
 
-    // Three.js 3D Stage variables
-    let scene, camera, renderer, gavelMesh, raisedTeamCode = null;
-    const teamPaddles = {};
-
-    function init3DStage() {
-      const wrap = document.getElementById("stage3dWrap");
-      if (!wrap || typeof THREE === "undefined") return;
-      wrap.querySelectorAll("canvas").forEach(c => c.remove());
-
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x070b14);
-
-      camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
-      camera.position.set(0, 4.2, 11.5);
-      camera.lookAt(0, 1.2, 0);
-
-      renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-      wrap.appendChild(renderer.domElement);
-
-      const amb = new THREE.AmbientLight(0xffffff, 0.8);
-      scene.add(amb);
-      const spot = new THREE.PointLight(0xf5b700, 2.2, 25);
-      spot.position.set(0, 7, 4);
-      scene.add(spot);
-
-      // Floor & Auctioneer Podium
-      const floor = new THREE.Mesh(
-        new THREE.BoxGeometry(16, 0.3, 9),
-        new THREE.MeshStandardMaterial({ color: 0x101726 })
-      );
-      floor.position.y = -0.3;
-      scene.add(floor);
-
-      const podium = new THREE.Mesh(
-        new THREE.BoxGeometry(2.4, 1.8, 1.4),
-        new THREE.MeshStandardMaterial({ color: 0x1f293d, metalness: 0.3, roughness: 0.5 })
-      );
-      podium.position.set(0, 0.75, -1.6);
-      scene.add(podium);
-
-      // Gavel on podium
-      gavelMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.18, 0.8, 16),
-        new THREE.MeshStandardMaterial({ color: 0xf5b700 })
-      );
-      gavelMesh.rotation.z = Math.PI / 2;
-      gavelMesh.position.set(0.6, 1.8, -1.5);
-      scene.add(gavelMesh);
-
-      // 10 Team Paddles in a row (raise upward when team bids)
-      TEAMS.forEach((t, idx) => {
-        const x = -6.3 + idx * 1.4;
-        const stick = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.05, 0.05, 1.1, 10),
-          new THREE.MeshStandardMaterial({ color: 0xcbd5e1 })
-        );
-        const board = new THREE.Mesh(
-          new THREE.BoxGeometry(0.95, 0.65, 0.12),
-          new THREE.MeshStandardMaterial({ color: t.color })
-        );
-        board.position.y = 0.75;
-
-        const grp = new THREE.Group();
-        grp.add(stick);
-        grp.add(board);
-        grp.position.set(x, 0.4, 2.4);
-        scene.add(grp);
-        teamPaddles[t.code] = grp;
-      });
-
-      animate3D();
-    }
-
-    function animate3D() {
-      requestAnimationFrame(animate3D);
-      if (!renderer || !scene || !camera) return;
-
-      TEAMS.forEach(t => {
-        const grp = teamPaddles[t.code];
-        if (!grp) return;
-        const targetY = raisedTeamCode === t.code ? 1.55 : 0.4;
-        grp.position.y += (targetY - grp.position.y) * 0.15;
-      });
-
-      if (gavelMesh) {
-        gavelMesh.rotation.x = Math.sin(Date.now() * 0.008) * 0.12;
-      }
-
-      renderer.render(scene, camera);
-    }
-
-    function raisePaddleForTeam(code) {
-      raisedTeamCode = code;
-      document.getElementById("paddleActiveTag").textContent = code ? `3D Paddle Up: ${code}` : "3D Paddle: —";
-    }
-
-    function playChime(freq = 660, dur = 0.12) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.1, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + dur);
-      } catch (e) {}
-    }
-
-    function announce(text) {
-      document.getElementById("stageCallout").textContent = `🎙️ ${text}`;
-      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+    function speak(text) {
+      if (!soundOn || !("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.rate = 1.05;
       window.speechSynthesis.speak(u);
     }
 
-    function toggleVoice() {
-      voiceEnabled = !voiceEnabled;
-      document.getElementById("voiceBtn").textContent = voiceEnabled ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
     }
 
-    function goScreen(name) {
-      ["setup", "auction", "squad", "match"].forEach(s => {
-        const cap = s[0].toUpperCase() + s.slice(1);
-        document.getElementById("screen" + cap).classList.toggle("hidden", s !== name);
-        document.getElementById("nav" + cap).classList.toggle("active-tab", s === name);
+    function populateTeamSelects() {
+      const codes = Object.keys(TEAMS_DATA);
+      ["viewTeamSelect", "squadTeamPicker"].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = codes.map(c => `<option value="${c}" ${c === viewTeam ? "selected" : ""}>${c} — ${TEAMS_DATA[c].name}</option>`).join("");
       });
-      if (name === "auction") init3DStage();
-      if (name === "squad") renderSquadScreen();
-      if (name === "match") updateMatchHud();
     }
 
-    function toggleMultiplayerBox() {
-      const isMulti = document.getElementById("playModeSelect").value === "multi";
-      document.getElementById("p2NameBox").classList.toggle("hidden", !isMulti);
-      document.getElementById("p2TeamBox").classList.toggle("hidden", !isMulti);
-      document.getElementById("p2BidBtn").classList.toggle("hidden", !isMulti);
-      document.getElementById("p2Hud").classList.toggle("hidden", !isMulti);
+    function syncViewTeam(code) {
+      viewTeam = code;
+      document.getElementById("viewTeamSelect").value = code;
+      document.getElementById("squadTeamPicker").value = code;
     }
 
-    function resetPurses() {
-      const type = document.getElementById("auctionTypeSelect").value;
+    function selectMode(m) {
+      auctionMode = m;
+      document.getElementById("boxMini").classList.toggle("active", m === "mini");
+      document.getElementById("boxMega").classList.toggle("active", m === "mega");
+      setupInitialSquadsAndPurses();
+    }
+
+    function renderFriendSlots() {
+      const count = parseInt(document.getElementById("numFriends").value, 10) || 1;
+      const defaultTeams = ["RCB", "MI", "LSG"];
+      const box = document.getElementById("friendSlotsContainer");
+      box.innerHTML = "";
+      friendSlots = [];
+
+      for (let i = 0; i < count; i++) {
+        const defTeam = defaultTeams[i] || "CSK";
+        friendSlots.push({ name: `Friend ${i + 1}`, team: defTeam });
+        const div = document.createElement("div");
+        div.className = "friend-card";
+        div.innerHTML = `
+          <div style="font-size:0.72rem; font-weight:800; color:#ea580c; margin-bottom:4px;">OWNER ${i + 1}</div>
+          <input type="text" value="Friend ${i + 1}" id="fName_${i}" style="margin-bottom:6px;" />
+          <select id="fTeam_${i}">
+            ${Object.keys(TEAMS_DATA).map(c => `<option value="${c}" ${c === defTeam ? "selected" : ""}>${c}</option>`).join("")}
+          </select>
+        `;
+        box.appendChild(div);
+      }
+    }
+
+    function setupInitialSquadsAndPurses() {
       purses = {};
-      TEAMS.forEach(t => {
-        purses[t.code] = type === "mega" ? 120.0 : t.miniPurse;
+      teamSquads = {};
+      const excludedNames = new Set();
+
+      Object.keys(TEAMS_DATA).forEach(code => {
+        const t = TEAMS_DATA[code];
+        teamSquads[code] = [];
+
+        if (auctionMode === "mega") {
+          // Mega Auction: Only 3 retained players per team from ₹120 Cr purse
+          purses[code] = 102.0;
+          t.retained.slice(0, 3).forEach(plName => {
+            excludedNames.add(plName.toLowerCase());
+            teamSquads[code].push({ name: plName, role: "ALL-ROUNDERS", priceCr: 6.0, source: "Retained (3-Player Rule)" });
+          });
+        } else {
+          // Mini Auction: Real purse + retained & traded players already in squad
+          purses[code] = t.purse;
+          t.retained.forEach(plName => {
+            excludedNames.add(plName.toLowerCase());
+            teamSquads[code].push({ name: plName, role: "ALL-ROUNDERS", priceCr: 0, source: "Retained" });
+          });
+          t.traded.forEach(trName => {
+            const cleanName = trName.split(" (")[0].toLowerCase();
+            excludedNames.add(cleanName);
+            teamSquads[code].push({ name: trName, role: "BOWLERS", priceCr: 0, source: "Traded" });
+          });
+        }
       });
-      renderTeamGrids();
-      updateSetupSummary();
-    }
 
-    function renderTeamGrids() {
-      const g1 = document.getElementById("teamsGrid");
-      const g2 = document.getElementById("teamsGrid2");
-      g1.innerHTML = "";
-      g2.innerHTML = "";
-
-      TEAMS.forEach(t => {
-        const d1 = document.createElement("div");
-        d1.className = "team-box" + (t.code === p1Team ? " picked" : "");
-        d1.innerHTML = `<div class="team-tag">${t.code}</div><div>${t.name}</div><div class="muted">Purse: ₹${(purses[t.code] || 0).toFixed(2)} Cr</div>`;
-        d1.onclick = () => { p1Team = t.code; renderTeamGrids(); updateSetupSummary(); };
-        g1.appendChild(d1);
-
-        const d2 = document.createElement("div");
-        d2.className = "team-box" + (t.code === p2Team ? " picked" : "");
-        d2.innerHTML = `<div class="team-tag">${t.code}</div><div>${t.name}</div><div class="muted">Purse: ₹${(purses[t.code] || 0).toFixed(2)} Cr</div>`;
-        d2.onclick = () => { p2Team = t.code; renderTeamGrids(); updateSetupSummary(); };
-        g2.appendChild(d2);
+      // In Mini Auction, exclude retained/traded players from auction pool
+      activePool = BASE_AUCTION_POOL.filter(p => {
+        const full = `${p.first} ${p.last}`.toLowerCase();
+        return auctionMode === "mega" ? !excludedNames.has(full) : !excludedNames.has(full);
       });
     }
 
-    function updateSetupSummary() {
-      const name = document.getElementById("coachNameInput").value.trim() || "Coach";
-      document.getElementById("summaryCoach").textContent = name;
-      document.getElementById("summaryTeam").textContent = p1Team;
+    function readFriendSlotsFromUI() {
+      const count = parseInt(document.getElementById("numFriends").value, 10) || 1;
+      friendSlots = [];
+      for (let i = 0; i < count; i++) {
+        const nm = document.getElementById(`fName_${i}`)?.value.trim() || `Friend ${i + 1}`;
+        const tm = document.getElementById(`fTeam_${i}`)?.value || "RCB";
+        friendSlots.push({ name: nm, team: tm });
+      }
+      viewTeam = friendSlots[0].team;
+      syncViewTeam(viewTeam);
     }
 
-    function startAuctionRoom() {
-      updateSetupSummary();
-      pool = [...DEC_16_PLAYERS];
+    function start3DAuction() {
+      readFriendSlotsFromUI();
+      setupInitialSquadsAndPurses();
       lotIdx = 0;
-      squadP1 = [];
-      captainName = "";
-      document.getElementById("auctionFeed").innerHTML = "";
-      goScreen("auction");
-      loadLot();
+      switchTab("auction");
+      renderLot();
     }
 
-    function updatePurseHud() {
-      document.getElementById("p1Hud").textContent = `${p1Team} Purse: ₹${(purses[p1Team] || 0).toFixed(2)} Cr`;
-      const p2Name = document.getElementById("coach2NameInput").value.trim() || "Player 2";
-      document.getElementById("p2Hud").textContent = `${p2Name} (${p2Team}): ₹${(purses[p2Team] || 0).toFixed(2)} Cr`;
+    function switchTab(tab) {
+      const map = { home: "tabHome", auction: "tabAuction", squad: "tabSquad", players: "tabPlayers", teams: "tabTeams" };
+      Object.values(map).forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(map[tab]).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      const navMap = { home: "nHome", auction: "nAuction", squad: "nSquad", players: "nPlayers", teams: "nTeams" };
+      document.getElementById(navMap[tab]).classList.add("active");
+
+      if (tab === "auction") { init3D(); renderLot(); }
+      if (tab === "squad") renderSquadTab();
+      if (tab === "players") renderPlayersTab();
+      if (tab === "teams") renderTeamsTab();
     }
 
-    function logAuction(msg) {
-      const feed = document.getElementById("auctionFeed");
-      const line = document.createElement("div");
-      line.className = "feed-line";
-      line.textContent = msg;
-      feed.prepend(line);
+    function init3D() {
+      const box = document.getElementById("stage3d");
+      if (!box || typeof THREE === "undefined") return;
+      box.innerHTML = "";
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b1324);
+      camera = new THREE.PerspectiveCamera(45, box.clientWidth / box.clientHeight, 0.1, 100);
+      camera.position.set(0, 2.2, 6.5);
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(box.clientWidth, box.clientHeight);
+      box.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+      const light = new THREE.PointLight(0xfbbf24, 2, 20);
+      light.position.set(0, 4, 3);
+      scene.add(light);
+
+      paddleGroup = new THREE.Group();
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 0.12), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+      sign.position.y = 0.85;
+      paddleGroup.add(stick, sign);
+      paddleGroup.position.set(0, 0.2, 1.0);
+      scene.add(paddleGroup);
+
+      function loop() {
+        requestAnimationFrame(loop);
+        renderer.render(scene, camera);
+      }
+      loop();
     }
 
-    function loadLot() {
-      clearInterval(timerRef);
-      raisePaddleForTeam(null);
-      updatePurseHud();
+    function formatCr(val) {
+      if (val < 1) return `₹${Math.round(val * 100)} lakh`;
+      return `₹${val.toFixed(2).replace(/\.00$/, "")} crore`;
+    }
 
-      if (lotIdx >= pool.length) {
-        document.getElementById("lotPlayerName").textContent = "16 Dec Pool Complete!";
-        announce("All auction players completed!");
+    function renderFriendBidButtons() {
+      const box = document.getElementById("friendBidButtons");
+      box.innerHTML = "";
+      friendSlots.forEach((f, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "hdr-btn";
+        btn.style.padding = "8px 10px";
+        btn.textContent = `${f.name} (${f.team} • ${formatCr(purses[f.team] || 0)})`;
+        btn.onclick = () => bidAsSlot(idx);
+        box.appendChild(btn);
+      });
+    }
+
+    function renderLot() {
+      renderFriendBidButtons();
+      if (!activePool.length || lotIdx >= activePool.length) {
+        document.getElementById("lotFirst").textContent = "Auction Pool";
+        document.getElementById("lotLast").textContent = "COMPLETE";
+        document.getElementById("auctionFeedMsg").textContent = "Sabhi players ki bidding poori ho chuki hai.";
         return;
       }
 
-      const p = pool[lotIdx];
-      curBid = p.base;
-      highBidder = null;
-      timerSec = 6;
+      const p = activePool[lotIdx];
+      curBidCr = p.baseCr;
+      curBidderTeam = null;
 
-      document.getElementById("lotCounter").textContent = `LOT ${lotIdx + 1} / ${pool.length}`;
-      document.getElementById("lotRoleCountry").textContent = `${p.role.toUpperCase()} • ${p.country} • BASE ₹${p.base.toFixed(2)} CR`;
-      document.getElementById("lotPlayerName").textContent = p.name;
-      document.getElementById("currentBidVal").textContent = `₹${curBid.toFixed(2)} Cr`;
-      document.getElementById("highestBidderVal").textContent = "—";
-      document.getElementById("timerPill").textContent = `Timer: ${timerSec}s`;
-
-      const callLine = `Player ${p.name}, category ${p.role}, base price ${p.base} crore.`;
-      logAuction(`Lot ${lotIdx + 1}: ${p.name} (${p.role}, Base ₹${p.base.toFixed(2)} Cr)`);
-      announce(callLine);
-
-      timerRef = setInterval(() => {
-        timerSec--;
-        document.getElementById("timerPill").textContent = `Timer: ${timerSec}s`;
-
-        const isMulti = document.getElementById("playModeSelect").value === "multi";
-        if (!isMulti && timerSec === 3 && Math.random() < 0.45) {
-          const rivals = TEAMS.filter(t => t.code !== p1Team && t.code !== highBidder);
-          const ai = rivals[Math.floor(Math.random() * rivals.length)];
-          const nextVal = highBidder ? +(curBid + 0.5).toFixed(2) : curBid;
-          if (ai && purses[ai.code] >= nextVal) {
-            curBid = nextVal;
-            highBidder = ai.code;
-            timerSec = 5;
-            raisePaddleForTeam(ai.code);
-            playChime(780, 0.1);
-            document.getElementById("currentBidVal").textContent = `₹${curBid.toFixed(2)} Cr`;
-            document.getElementById("highestBidderVal").textContent = highBidder;
-            logAuction(`${ai.code} paddle up! Bid ₹${curBid.toFixed(2)} Cr`);
-            announce(`${ai.code} bids ${curBid} crore`);
-          }
-        }
-
-        if (timerSec <= 0) {
-          clearInterval(timerRef);
-          concludeLot();
-        }
-      }, 1000);
+      document.getElementById("lotStrip").textContent = `Lot ${lotIdx + 1} of ${activePool.length} • ${auctionMode.toUpperCase()} AUCTION`;
+      document.getElementById("lotFirst").textContent = p.first;
+      document.getElementById("lotLast").textContent = p.last;
+      document.getElementById("lotRole").textContent = p.roleLabel;
+      document.getElementById("lotCountry").textContent = p.country;
+      document.getElementById("lotBase").textContent = `Base ${formatCr(p.baseCr)}`;
+      document.getElementById("lotBidText").textContent = formatCr(curBidCr);
+      document.getElementById("lotBidderText").textContent = "No bid yet";
+      document.getElementById("auctionFeedMsg").textContent = `${p.first} ${p.last}, ${p.roleLabel}, Base ${formatCr(p.baseCr)}`;
+      speak(`${p.first} ${p.last}, ${p.roleLabel}, base price ${formatCr(p.baseCr)}`);
     }
 
-    function placeBid(who) {
-      const teamCode = who === "P1" ? p1Team : p2Team;
-      const nextVal = highBidder ? +(curBid + 0.5).toFixed(2) : curBid;
-      if ((purses[teamCode] || 0) < nextVal) {
-        alert(`${teamCode} ke paas kaafi purse nahi hai!`);
+    function bidAsSlot(slotIndex) {
+      if (!activePool.length || lotIdx >= activePool.length) return;
+      const slot = friendSlots[slotIndex] || friendSlots[0];
+      const teamCode = slot.team;
+      const nextCr = curBidderTeam ? +(curBidCr + 0.25).toFixed(2) : curBidCr;
+
+      if ((purses[teamCode] || 0) < nextCr) {
+        alert(`${teamCode} purse kam hai!`);
         return;
       }
-      curBid = nextVal;
-      highBidder = teamCode;
-      timerSec = 5;
-      raisePaddleForTeam(teamCode);
-      playChime(880, 0.11);
-      document.getElementById("currentBidVal").textContent = `₹${curBid.toFixed(2)} Cr`;
-      document.getElementById("highestBidderVal").textContent = highBidder;
-      logAuction(`${teamCode} paddle up! Bid ₹${curBid.toFixed(2)} Cr`);
-      announce(`${teamCode} bids ${curBid} crore`);
+
+      curBidCr = nextCr;
+      curBidderTeam = teamCode;
+      if (paddleGroup) paddleGroup.position.y = 1.1;
+      document.getElementById("lotBidText").textContent = formatCr(curBidCr);
+      document.getElementById("lotBidderText").textContent = `${TEAMS_DATA[teamCode].name} (${slot.name})`;
+      document.getElementById("auctionFeedMsg").textContent = `${teamCode} paddle up at ${formatCr(curBidCr)}!`;
+      speak(`${teamCode} bids ${formatCr(curBidCr)}`);
+      setTimeout(() => { if (paddleGroup) paddleGroup.position.y = 0.2; }, 850);
     }
 
     function passLot() {
-      timerSec = Math.min(timerSec, 2);
-    }
+      if (!activePool.length || lotIdx >= activePool.length) return;
+      const p = activePool[lotIdx];
+      let winner = curBidderTeam;
 
-    function concludeLot() {
-      const p = pool[lotIdx];
-      playChime(240, 0.25);
-      if (highBidder) {
-        purses[highBidder] = +(purses[highBidder] - curBid).toFixed(2);
-        logAuction(`SOLD! ${p.name} to ${highBidder} for ₹${curBid.toFixed(2)} Cr`);
-        announce(`Sold! ${p.name} goes to ${highBidder} for ${curBid} crore`);
-        if (highBidder === p1Team) {
-          squadP1.push({ ...p, soldPrice: curBid });
-          if (!captainName) captainName = p.name;
-        }
-        updatePurseHud();
+      // If nobody bid yet, assign to an AI franchise with purse
+      if (!winner) {
+        const candidates = Object.keys(TEAMS_DATA).filter(c => purses[c] >= p.baseCr);
+        winner = candidates[Math.floor(Math.random() * candidates.length)] || null;
+      }
+
+      if (winner) {
+        purses[winner] = +((purses[winner] || 0) - curBidCr).toFixed(2);
+        teamSquads[winner].push({
+          name: `${p.first} ${p.last}`,
+          role: p.role,
+          priceCr: curBidCr,
+          source: "Bought in Auction"
+        });
+        const msg = `SOLD! ${p.first} ${p.last} to ${winner} for ${formatCr(curBidCr)}`;
+        document.getElementById("auctionFeedMsg").textContent = msg;
+        speak(msg);
       } else {
-        logAuction(`UNSOLD: ${p.name}`);
-        announce(`Unsold, ${p.name}`);
+        document.getElementById("auctionFeedMsg").textContent = `UNSOLD: ${p.first} ${p.last}`;
       }
+
       lotIdx++;
-      setTimeout(loadLot, 1100);
+      setTimeout(renderLot, 900);
     }
 
-    function skipLot() {
-      clearInterval(timerRef);
+    function nextLot() {
       lotIdx++;
-      loadLot();
+      renderLot();
     }
 
-    function renderSquadScreen() {
-      const sel = document.getElementById("captainSelect");
-      sel.innerHTML = `<option value="">-- Select Captain --</option>`;
-      squadP1.forEach(pl => {
-        const opt = document.createElement("option");
-        opt.value = pl.name;
-        opt.textContent = `${pl.name} (${pl.role})`;
-        if (pl.name === captainName) opt.selected = true;
-        sel.appendChild(opt);
+    function renderSquadTab() {
+      const sq = teamSquads[viewTeam] || [];
+      document.getElementById("sqTitle").textContent = `${viewTeam} — ${TEAMS_DATA[viewTeam].name}`;
+      document.getElementById("sqSub").textContent = `${sq.length} players in squad`;
+      document.getElementById("sqPurseVal").textContent = `₹${(purses[viewTeam] || 0).toFixed(2)}`;
+      document.getElementById("sqPlayersVal").textContent = `${sq.length}`;
+      document.getElementById("sqModeVal").textContent = auctionMode.toUpperCase();
+      document.getElementById("sqFriendsVal").textContent = `${friendSlots.length}`;
+
+      const listBox = document.getElementById("sqGroupedList");
+      listBox.innerHTML = "";
+      const roles = ["BATTERS", "WICKETKEEPERS", "ALL-ROUNDERS", "BOWLERS"];
+
+      roles.forEach(r => {
+        const items = sq.filter(item => item.role === r);
+        if (!items.length) return;
+        const hdr = document.createElement("div");
+        hdr.className = "role-hdr";
+        hdr.innerHTML = `<span>${r}</span><span>${items.length}</span>`;
+        listBox.appendChild(hdr);
+
+        items.forEach((pl, i) => {
+          const row = document.createElement("div");
+          row.className = "player-row";
+          row.innerHTML = `
+            <div>
+              <strong>${i + 1}. ${pl.name}</strong>
+              <div style="font-size:0.75rem; color:var(--muted);">${pl.source}</div>
+            </div>
+            <span class="${pl.priceCr > 0 ? "bought-tag" : "price-tag"}">${pl.priceCr > 0 ? formatCr(pl.priceCr) : pl.source}</span>
+          `;
+          listBox.appendChild(row);
+        });
       });
+    }
 
-      document.getElementById("captainLabel").textContent = captainName || "Not Assigned";
-
-      const box = document.getElementById("squadContainer");
-      if (!squadP1.length) {
-        box.innerHTML = `<div class="muted">Abhi ${p1Team} squad mein koi player nahi aaya hai. Auction mein bid karke player kharido.</div>`;
-        return;
-      }
-      box.innerHTML = squadP1.map(pl => `
-        <div class="squad-item">
+    function renderPlayersTab() {
+      const box = document.getElementById("poolListBox");
+      box.innerHTML = activePool.map((p, idx) => `
+        <div class="player-row">
           <div>
-            <strong>${pl.name}</strong> ${pl.name === captainName ? '<span class="pill">CAPTAIN (C)</span>' : ""}
-            <div class="muted">${pl.role} • ${pl.country}</div>
+            <strong>#${idx + 1} ${p.first} ${p.last}</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">${p.roleLabel} • ${p.country}</div>
           </div>
-          <div class="gold">₹${pl.soldPrice.toFixed(2)} Cr</div>
+          <span class="price-tag">Base ${formatCr(p.baseCr)}</span>
         </div>
       `).join("");
     }
 
-    function setCaptain(name) {
-      captainName = name;
-      renderSquadScreen();
+    function renderTeamsTab() {
+      const box = document.getElementById("teamsSummaryBox");
+      box.innerHTML = Object.keys(TEAMS_DATA).map(code => {
+        const cnt = (teamSquads[code] || []).length;
+        return `
+          <div class="player-row">
+            <div>
+              <strong>${code}</strong> — ${TEAMS_DATA[code].name}
+              <div style="font-size:0.75rem; color:var(--muted);">Squad: ${cnt} players</div>
+            </div>
+            <span class="price-tag">Purse: ₹${(purses[code] || 0).toFixed(2)} Cr</span>
+          </div>
+        `;
+      }).join("");
     }
 
-    function updateMatchHud() {
-      const coach = document.getElementById("coachNameInput").value.trim() || "Coach";
-      document.getElementById("matchCoachName").textContent = `${coach} (${p1Team})`;
-      document.getElementById("matchCaptainName").textContent = captainName || (squadP1[0]?.name || "Team Captain");
-    }
-
-    function simBall() {
-      if (balls >= 120 || wkts >= 10 || runs >= target) return;
-      balls++;
-      const plan = document.getElementById("batPlan").value;
-      const r = Math.random();
-      let out = 1;
-
-      if (plan === "SAFE") {
-        out = r < 0.12 ? "W" : (r < 0.55 ? 1 : (r < 0.85 ? 0 : 2));
-      } else if (plan === "AGGRESSIVE") {
-        out = r < 0.28 ? "W" : (r < 0.45 ? 1 : (r < 0.78 ? 4 : 6));
-      } else {
-        out = r < 0.18 ? "W" : (r < 0.40 ? 1 : (r < 0.75 ? 2 : (r < 0.92 ? 4 : 6)));
-      }
-
-      const ovBall = `${Math.floor((balls - 1) / 6)}.${(balls - 1) % 6 + 1}`;
-      const line = document.createElement("div");
-      line.className = "feed-line";
-
-      if (out === "W") {
-        wkts++;
-        playChime(170, 0.22);
-        line.textContent = `Over ${ovBall}: WICKET! Bowler strikes.`;
-      } else {
-        runs += out;
-        playChime(out >= 4 ? 940 : 520, 0.1);
-        line.textContent = `Over ${ovBall}: ${out} run${out === 1 ? "" : "s"} (${plan})`;
-      }
-      document.getElementById("matchFeed").prepend(line);
-
-      const curOv = `${Math.floor(balls / 6)}.${balls % 6}`;
-      document.getElementById("scoreLine").textContent = `${runs}/${wkts} (${curOv} Ov)`;
-
-      if (runs >= target) {
-        document.getElementById("matchResult").textContent = `${p1Team} WON!`;
-      } else if (balls >= 120 || wkts >= 10) {
-        document.getElementById("matchResult").textContent = runs >= target - 1 ? "TIED / CLOSE" : `${p1Team} LOST`;
-      }
-    }
-
-    function simOver() {
-      for (let i = 0; i < 6; i++) {
-        if (balls >= 120 || wkts >= 10 || runs >= target) break;
-        simBall();
-      }
-    }
-
-    function resetMatch() {
-      runs = 0; wkts = 0; balls = 0;
-      document.getElementById("scoreLine").textContent = "0/0 (0.0 Ov)";
-      document.getElementById("matchResult").textContent = "In Progress";
-      document.getElementById("matchFeed").innerHTML = "";
-    }
-
-    resetPurses();
+    populateTeamSelects();
+    renderFriendSlots();
+    setupInitialSquadsAndPurses();
   </script>
 </body>
 </html>
+
 
